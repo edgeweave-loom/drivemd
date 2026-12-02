@@ -19,3 +19,9 @@ allowBuilds:
   # Builds a regular expression engine for Hosting's emulator, which falls
   # back to JavaScript's when it is missing.
   re2: false
+auditConfig:
+  ignoreGhsas:
+    # cross-spawn 7.0.6, through eslint and other dev tools: command injection
+    # on Windows only, nothing that ships. Its fix, 7.1.2, clears
+    # minimumReleaseAge on 2026-12-06: update to it then and remove this.
+    - GHSA-ghv9-86vm-4v8m
