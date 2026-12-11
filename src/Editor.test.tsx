@@ -26,6 +26,9 @@ import { linkAt } from "./source-links.ts";
 import { TABLE_EDITS } from "./table-edits.ts";
 import { holdTouch } from "./test/screen.ts";
 import type { LineBreak } from "./text.ts";
+// The page's tokens, which give the editor its colors: jsdom computes a
+// style's custom properties, as a browser does.
+import "./tokens.css";
 
 function open(
   text: string,
@@ -67,6 +70,16 @@ function open(
   };
 }
 
+/** The dimmed color, the tokens' `--on-surface-variant`, as computed. */
+const DIMMED = (() => {
+  const probe = document.createElement("span");
+  probe.style.color = "var(--on-surface-variant)";
+  document.body.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+})();
+
 /**
  * Each line as the editor shows it: dimmed text in ‹›, text larger than the
  * editor's in ⟨⟩, and bold text in **.
@@ -81,7 +94,7 @@ function looks(view: EditorView) {
       let value = text.textContent ?? "";
       if (style.fontWeight === "700") value = `**${value}**`;
       if (style.fontSize !== size) value = `⟨${value}⟩`;
-      if (style.color === "var(--on-surface-variant)") value = `‹${value}›`;
+      if (style.color === DIMMED) value = `‹${value}›`;
       shown += value;
     }
     return shown
@@ -2274,8 +2287,8 @@ describe("Visual's tables", () => {
       frames.map((frame) => /\bcm-quote-(\d)\b/.exec(frame.className)?.[1]),
     ).toEqual(["1", "2"]);
     expect(frames.map((frame) => getComputedStyle(frame).color)).toEqual([
-      "var(--on-surface-variant)",
-      "var(--on-surface-variant)",
+      DIMMED,
+      DIMMED,
     ]);
     expect(looks(view)).toEqual(["‹[›!note‹] Tea›", "", "", "After"]);
   });

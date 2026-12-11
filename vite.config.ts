@@ -94,6 +94,9 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["src/test/setup.ts"],
+    // The design tokens, which a test imports for the colors jsdom computes
+    // from them; other styles stay out of the tests.
+    css: { include: [/\/src\/tokens\.css$/] },
     coverage: {
       include: ["src/**/*.{ts,tsx}", "live/grant.ts"],
       exclude: ["src/main.tsx", "src/test/**"],
