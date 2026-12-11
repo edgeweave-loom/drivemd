@@ -715,6 +715,33 @@ export async function startEditing(page: Page): Promise<void> {
 }
 
 /**
+ * Presses Enter in the source, where it leaves a blank line, and waits for
+ * CodeMirror to take it.
+ *
+ * On iOS, CodeMirror lets WebKit make Enter's edit, reads it, then replays
+ * the key, at most 50 ms later. A key typed before the replay is lost:
+ * CodeMirror replays Enter in its place. Till then the page shows WebKit's
+ * copy of the line, also active, then, once CodeMirror has read WebKit's
+ * edit, the lines as they were. Only the replay leaves both one more blank
+ * line at the end and a single active line.
+ */
+export async function pressEnter(page: Page): Promise<void> {
+  const source = page.getByRole("textbox", { name: "Markdown source" });
+  const lines = () =>
+    source.evaluate((content) => {
+      const rows = Array.from(content.querySelectorAll(".cm-line"));
+      return {
+        blankAtEnd:
+          rows.length - 1 - rows.findLastIndex((row) => row.textContent !== ""),
+        active: content.querySelectorAll(".cm-activeLine").length,
+      };
+    });
+  const { blankAtEnd } = await lines();
+  await page.keyboard.press("Enter");
+  await expect.poll(lines).toEqual({ blankAtEnd: blankAtEnd + 1, active: 1 });
+}
+
+/**
  * Returns to reading, saving first: by Done on a phone, or else Viewing in
  * the mode menu.
  */

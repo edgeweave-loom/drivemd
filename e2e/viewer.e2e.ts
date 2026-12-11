@@ -4,6 +4,7 @@ import {
   draftsKept,
   folderLink,
   goHome,
+  pressEnter,
   startEditing,
   tickWhileEditing,
   signIn,
@@ -131,13 +132,8 @@ test("edits the source and saves it", async ({ page, drive }, info) => {
   await source.click();
   await page.keyboard.press("ControlOrMeta+End");
   // On iOS, CodeMirror waits for the keyboard's own Enter to reach the page
-  // before it continues the line: the next key waits for the new line. Till
-  // then the page shows WebKit's copy of the line, also active.
-  const lines = source.locator(".cm-line");
-  const count = await lines.count();
-  await page.keyboard.press("Enter");
-  await expect(lines).toHaveCount(count + 1);
-  await expect(source.locator(".cm-activeLine")).toHaveCount(1);
+  // before it continues the line: the next key waits for the new line.
+  await pressEnter(page);
   await page.keyboard.type("Green tea.");
   if (info.project.name.startsWith("iphone")) {
     await page.getByRole("button", { name: "Preview" }).click();
@@ -331,10 +327,7 @@ test("leaves the note's end clear of the keyboard toolbar", async ({
   await source.getByText("line 80").click();
   await page.keyboard.press("End");
   for (let line = 0; line < 6; line += 1) {
-    await page.keyboard.press("Enter");
-    // Once CodeMirror has taken the keyboard's Enter: till then WebKit's copy
-    // of the line is active too.
-    await expect(source.locator(".cm-activeLine")).toHaveCount(1);
+    await pressEnter(page);
     await expect
       .poll(async () => {
         const typed = await source.locator(".cm-activeLine").boundingBox();
