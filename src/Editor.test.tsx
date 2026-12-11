@@ -662,12 +662,15 @@ describe("Visual", () => {
     // The heading starts 78 px down the page, until the paragraph above it
     // hides its symbols and takes a line less.
     let paragraph = 52;
-    vi.spyOn(view, "lineBlockAt").mockImplementation(
-      (at) =>
-        ({ top: at < 14 ? 0 : paragraph + 26 }) as ReturnType<
-          EditorView["lineBlockAt"]
-        >,
-    );
+    // CodeMirror's own block, which it keeps, at the top jsdom cannot measure.
+    const lineBlockAt = view.lineBlockAt.bind(view);
+    vi.spyOn(view, "lineBlockAt").mockImplementation((at) => {
+      const top = at < 14 ? 0 : paragraph + 26;
+      return new Proxy(lineBlockAt(at), {
+        get: (block, key, proxy): unknown =>
+          key === "top" ? top : Reflect.get(block, key, proxy),
+      });
+    });
     vi.spyOn(view, "posAtCoords").mockReturnValue(17);
     const scrollBy = vi.spyOn(window, "scrollBy").mockReturnValue();
     let scrolled = 0;
@@ -1702,13 +1705,14 @@ describe("Visual's tables", () => {
     expect(cell.state.sliceDoc()).toBe("***[Ada]()***");
 
     const before = view.state.sliceDoc();
-    for (const [key, keyCode] of [
-      ["&", 55],
-      ["*", 56],
-      ["(", 57],
-    ] as const) {
+    // Shift turns the key into its symbol, which the key's code tells.
+    for (const key of [
+      { key: "&", keyCode: 55 },
+      { key: "*", keyCode: 56 },
+      { key: "(", keyCode: 57 },
+    ]) {
       act(() => {
-        press(cell, key, { keyCode, shiftKey: true, ctrlKey: true });
+        press(cell, key.key, { ...key, shiftKey: true, ctrlKey: true });
       });
     }
     expect(view.state.sliceDoc()).toBe(before);

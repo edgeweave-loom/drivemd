@@ -1,0 +1,60 @@
+diff --git a/dist/index.cjs b/dist/index.cjs
+index a16387f46d565aa3716de5650757b6d593683207..15cdebf2fafab65123c1b4bf919f00f3f3e3a769 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -4746,8 +4746,14 @@ class InputState {
+                 iosVirtualKeyboardOpen(this.view.win))
+                 mods.shiftKey = false;
+             let pending = this.pendingIOSKey = { key: event.key, keyCode: event.keyCode, mods };
+-            setTimeout(() => { if (this.pendingIOSKey == pending)
+-                this.flushIOSKey(); }, 50);
++            setTimeout(() => {
++                // drivemd: a DOM read delayed to the next frame (6.44.0)
++                // would leave the key pending until the next keydown.
++                if (this.pendingIOSKey == pending && this.view.observer.delayedFlush > -1)
++                    this.view.observer.forceFlush();
++                if (this.pendingIOSKey == pending)
++                    this.flushIOSKey();
++            }, 50);
+             return true;
+         }
+         if (event.keyCode != 229)
+@@ -8236,7 +8242,7 @@ class EditorView {
+                 if (dispatchFocus && this.state == dispatchFocus.startState)
+                     this.dispatch(dispatchFocus);
+                 if (domChange) {
+-                    if (!applyDOMChange(this, domChange) && pendingKey.force)
++                    if (!applyDOMChange(this, domChange) && pendingKey && pendingKey.force)
+                         dispatchKey(this.contentDOM, pendingKey.key, pendingKey.keyCode);
+                 }
+             });
+diff --git a/dist/index.js b/dist/index.js
+index 66dd7d59910ead8521b4f287baa4d51b0ae2632b..28981841ed2cf81c4c5def9e3c55170e8c9a1564 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -4742,8 +4742,14 @@ class InputState {
+                 iosVirtualKeyboardOpen(this.view.win))
+                 mods.shiftKey = false;
+             let pending = this.pendingIOSKey = { key: event.key, keyCode: event.keyCode, mods };
+-            setTimeout(() => { if (this.pendingIOSKey == pending)
+-                this.flushIOSKey(); }, 50);
++            setTimeout(() => {
++                // drivemd: a DOM read delayed to the next frame (6.44.0)
++                // would leave the key pending until the next keydown.
++                if (this.pendingIOSKey == pending && this.view.observer.delayedFlush > -1)
++                    this.view.observer.forceFlush();
++                if (this.pendingIOSKey == pending)
++                    this.flushIOSKey();
++            }, 50);
+             return true;
+         }
+         if (event.keyCode != 229)
+@@ -8231,7 +8237,7 @@ class EditorView {
+                 if (dispatchFocus && this.state == dispatchFocus.startState)
+                     this.dispatch(dispatchFocus);
+                 if (domChange) {
+-                    if (!applyDOMChange(this, domChange) && pendingKey.force)
++                    if (!applyDOMChange(this, domChange) && pendingKey && pendingKey.force)
+                         dispatchKey(this.contentDOM, pendingKey.key, pendingKey.keyCode);
+                 }
+             });
