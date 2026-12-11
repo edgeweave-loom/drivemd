@@ -25,3 +25,16 @@ auditConfig:
     # on Windows only, nothing that ships. Its fix, 7.1.2, clears
     # minimumReleaseAge on 2026-12-06: update to it then and remove this.
     - GHSA-ghv9-86vm-4v8m
+# A pnpm patch is keyed to its version: the next update of the package fails
+# to install until the patch is moved to it or removed.
+patchedDependencies:
+  # On iOS, CodeMirror lets WebKit make Enter's (or Backspace's) edit, then
+  # replays the key, or replays it 50 ms later if the edit has not been read.
+  # Since 6.44.0 it reads an edit that inserts a block one frame later, and
+  # the 50 ms replay gives up while that read is pending: the key then waits
+  # for the next keydown, which loses its own character (WebKit's
+  # viewer.e2e.ts tests). The patch makes the 50 ms replay do the pending read
+  # first. A transaction during that frame also reads it, then dereferences
+  # an Android-only pending key, null on iOS: the patch checks it first.
+  # Remove the patch once upstream fixes both.
+  "@codemirror/view@6.44.2": patches/@codemirror__view@6.44.2.patch
