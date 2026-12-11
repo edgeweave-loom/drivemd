@@ -4,6 +4,12 @@ name: Dependabot auto-merge
 # that dev requires pass; a major one waits for a person. The merge is made
 # with this workflow's token, which starts no workflow: dev's CI does not run
 # on it, and staging gets the update with the next merge into dev.
+#
+# The squash commit's subject is GitHub's default, the pull request's title
+# and number. Its body is Dependabot's summary alone: the description up to
+# its first update's section ("Updates `…`") or first HTML tag, which keeps a
+# group's table of versions and leaves out the release notes, changelogs and
+# commit lists that Dependabot writes in HTML.
 on:
   pull_request:
 
@@ -28,7 +34,9 @@ jobs:
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
       - name: Merge a minor or patch update once the required checks pass
         if: steps.metadata.outputs.update-type == 'version-update:semver-minor' || steps.metadata.outputs.update-type == 'version-update:semver-patch'
-        run: gh pr merge --auto --squash "$PR_URL"
+        run: |
+          summary=$(gh pr view "$PR_URL" --json body --jq .body | awk '/^(<|Updates `)/ { stop = 1 } !stop')
+          gh pr merge --auto --squash --body "$summary" "$PR_URL"
         env:
           GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
