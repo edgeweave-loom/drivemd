@@ -1,8 +1,8 @@
 diff --git a/dist/index.cjs b/dist/index.cjs
-index a16387f46d565aa3716de5650757b6d593683207..15cdebf2fafab65123c1b4bf919f00f3f3e3a769 100644
+index 472714603988533bff6a1ff122b5035962f80a84..95f1ea86db2b3707b71400f7c7802fa7023a2220 100644
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
-@@ -4746,8 +4746,14 @@ class InputState {
+@@ -4753,8 +4753,14 @@ class InputState {
                  iosVirtualKeyboardOpen(this.view.win))
                  mods.shiftKey = false;
              let pending = this.pendingIOSKey = { key: event.key, keyCode: event.keyCode, mods };
@@ -19,7 +19,7 @@ index a16387f46d565aa3716de5650757b6d593683207..15cdebf2fafab65123c1b4bf919f00f3
              return true;
          }
          if (event.keyCode != 229)
-@@ -8236,7 +8242,7 @@ class EditorView {
+@@ -8295,7 +8301,7 @@ class EditorView {
                  if (dispatchFocus && this.state == dispatchFocus.startState)
                      this.dispatch(dispatchFocus);
                  if (domChange) {
@@ -29,10 +29,10 @@ index a16387f46d565aa3716de5650757b6d593683207..15cdebf2fafab65123c1b4bf919f00f3
                  }
              });
 diff --git a/dist/index.js b/dist/index.js
-index 66dd7d59910ead8521b4f287baa4d51b0ae2632b..28981841ed2cf81c4c5def9e3c55170e8c9a1564 100644
+index 71fdc3208232c21d0133c49f8f67f8be66557395..07721765335e958a778f84efda606e9d7392bb01 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -4742,8 +4742,14 @@ class InputState {
+@@ -4749,8 +4749,14 @@ class InputState {
                  iosVirtualKeyboardOpen(this.view.win))
                  mods.shiftKey = false;
              let pending = this.pendingIOSKey = { key: event.key, keyCode: event.keyCode, mods };
@@ -49,7 +49,7 @@ index 66dd7d59910ead8521b4f287baa4d51b0ae2632b..28981841ed2cf81c4c5def9e3c55170e
              return true;
          }
          if (event.keyCode != 229)
-@@ -8231,7 +8237,7 @@ class EditorView {
+@@ -8290,7 +8296,7 @@ class EditorView {
                  if (dispatchFocus && this.state == dispatchFocus.startState)
                      this.dispatch(dispatchFocus);
                  if (domChange) {
